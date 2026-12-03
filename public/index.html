@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0B0A09">
+<title>DreamRoom · Fitting room</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+
+<header class="nav">
+  <a class="logo" href="#home" data-view="home">DreamRoom</a>
+  <nav class="tabs" id="tabs">
+    <button data-view="catalog">Collection</button>
+    <button data-view="scan">Measure</button>
+    <button data-view="mirror">Fitting room</button>
+    <button data-view="import">Import</button>
+  </nav>
+  <button class="profile-chip" data-view="scan" id="profileChip"></button>
+</header>
+
+<main>
+  <!-- HOME -->
+  <section id="view-home" class="view">
+    <div class="hero">
+      <figure class="hero-stage"><canvas id="heroCanvas" width="640" height="900"></canvas></figure>
+      <div class="hero-copy">
+        <p class="kicker reveal">The virtual fitting room</p>
+        <h1 class="reveal d1">Wear it<br><em>before you own it.</em></h1>
+        <p class="lead reveal d2">Measured by your camera. Fitted to your body. Seen from every side, in 3D and live.</p>
+        <div class="cta reveal d3">
+          <button class="btn primary" data-view="scan">Begin your fitting</button>
+          <button class="link-arrow" data-view="catalog">The collection</button>
+        </div>
+      </div>
+      <div class="hero-foot">
+        <div class="hero-tag" id="heroTag"></div>
+        <div class="scroll-cue">Scroll</div>
+      </div>
+    </div>
+
+    <div class="statement">
+      <p class="reveal">No changing room. No guessing your size. <em>Every piece, fitted to you</em> before it ever leaves the store.</p>
+      <p class="fineprint reveal d1">Private by design · runs entirely on your device</p>
+    </div>
+
+    <div class="brands" aria-hidden="true"><div class="track" id="brandTrack"></div></div>
+
+    <ol class="chapters">
+      <li class="reveal"><span class="num">i.</span><h3>Measure</h3><p>Five seconds in front of your camera. Eight measurements, taken by pose tracking and calibrated to your height.</p></li>
+      <li class="reveal d1"><span class="num">ii.</span><h3>Choose</h3><p>From the collection, or any shop online: paste a link and the piece is brought into your fitting room.</p></li>
+      <li class="reveal d2"><span class="num">iii.</span><h3>Try on</h3><p>On a twin built to your proportions, turned in 3D, or worn live as you move in front of the camera.</p></li>
+    </ol>
+
+    <div class="closing">
+      <h2 class="reveal">Your fitting<br><em>is ready.</em></h2>
+      <button class="btn primary reveal d1" data-view="scan">Begin your fitting</button>
+    </div>
+  </section>
+
+  <!-- CATALOG -->
+  <section id="view-catalog" class="view">
+    <div class="view-head">
+      <div><p class="kicker">Collection</p><h2>Everything, in your size</h2></div>
+      <input id="search" class="search" placeholder="Search brand, style or fabric" autocomplete="off">
+    </div>
+    <div class="filters">
+      <div class="chips" id="brandChips"></div>
+      <div class="chips" id="catChips"></div>
+    </div>
+    <div class="grid" id="productGrid"></div>
+  </section>
+
+  <!-- PRODUCT -->
+  <section id="view-product" class="view"><div id="productDetail"></div></section>
+
+  <!-- SCAN -->
+  <section id="view-scan" class="view">
+    <div class="view-head"><div><p class="kicker">Measure</p><h2>Your measurements</h2></div><p class="head-note">Set your height, then scan with the camera, use a full-length photo, or type your numbers in.</p></div>
+    <div class="split">
+      <div class="stage">
+        <canvas id="scanCanvas" width="720" height="960"></canvas>
+        <div class="stage-hud">
+          <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="ring-bg"/><circle cx="60" cy="60" r="52" class="ring-fg" id="scanRing"/></svg><span id="scanPct">--</span></div>
+          <div class="stage-msg" id="scanMsg">Camera is off</div>
+        </div>
+      </div>
+      <div class="panel">
+        <h3><span class="step">1</span>Calibrate</h3>
+        <div class="row2">
+          <label class="field">Height (cm)<input type="number" id="inHeight" min="120" max="220" step="1"></label>
+          <label class="field">Build<select id="inBuild"></select></label>
+        </div>
+        <h3><span class="step">2</span>Scan</h3>
+        <div class="btn-row">
+          <button class="btn primary" id="btnScanCam">Start camera scan</button>
+          <label class="btn">Use a photo<input type="file" accept="image/*" id="scanFile" hidden></label>
+          <label class="btn ghost hidden" id="scanSidePick">Add side photo<input type="file" accept="image/*" id="scanSideFile" hidden></label>
+          <button class="btn ghost hidden" id="btnScanStop">Stop camera</button>
+        </div>
+        <p class="hint">Stand 2–3 m back with your whole body in frame and your arms slightly away from your sides. The camera scan then asks you to turn sideways, so it can measure your depth too. Fitted clothes give the most accurate result.</p>
+        <h3><span class="step">3</span>Review, in cm <small id="profileSource"></small></h3>
+        <div class="measure-grid" id="measureForm"></div>
+        <div class="insights" id="scanInsights"></div>
+        <button class="btn primary wide" id="btnSaveProfile">Save measurements</button>
+        <div class="size-summary" id="sizeSummary"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MIRROR -->
+  <section id="view-mirror" class="view">
+    <div class="view-head"><div><p class="kicker">Fitting room</p><h2>Try it on</h2></div><p class="head-note">On your twin, on a photo of you, live on camera, or in 3D.</p></div>
+    <div class="split">
+      <div class="stage">
+        <canvas id="mirrorCanvas" width="720" height="960"></canvas>
+        <div class="stage3d hidden" id="mirror3d">
+          <div class="s3d-ctrl">
+            <button class="chip" id="m3Rotate">Rotate</button>
+            <button class="chip on" id="m3Body">Body</button>
+            <button class="chip" id="m3Reset">Reset view</button>
+          </div>
+          <div class="s3d-hint">Drag to turn · scroll or pinch to zoom</div>
+        </div>
+        <div class="stage-ar hidden" id="mirrorAR"><div class="ar-status hidden" id="arStatus"></div></div>
+        <div class="stage-msg floating" id="mirrorMsg"></div>
+      </div>
+      <div class="panel">
+        <div class="seg" id="modeSeg">
+          <button data-mode="avatar" class="on">Twin</button>
+          <button data-mode="live">Live</button>
+          <button data-mode="photo">Photo</button>
+          <button data-mode="3d">3D</button>
+        </div>
+        <label class="btn wide hidden" id="photoPick">Upload a full-length photo<input type="file" accept="image/*" id="mirrorFile" hidden></label>
+        <h3>Wearing</h3>
+        <div id="outfitSlots" class="slots"></div>
+        <div class="toggles">
+          <label class="toggle"><input type="checkbox" id="tgFit"><span></span>Fit map</label>
+          <label class="toggle"><input type="checkbox" id="tgHud"><span></span>Body guides</label>
+        </div>
+        <h3>Fit</h3>
+        <div id="fitReport" class="fit-report"></div>
+        <div class="btn-row">
+          <button class="btn primary" id="btnRender">Photoreal render</button>
+          <button class="btn" id="btnSpin">360° photoreal</button>
+          <button class="btn" id="btnSnap">Save this look</button>
+          <button class="btn ghost" id="btnClear">Clear</button>
+        </div>
+        <p class="hint" id="renderHint">Photoreal render uses an AI model on a GPU to dress the photo of you in the exact garment: prints, logos and texture included. <b>360° photoreal</b> does the same for your front, sides and back, then lets you spin around the result. Works in Photo and Live modes.</p>
+      </div>
+    </div>
+    <h3 class="rack-title">Rail</h3>
+    <div class="rack" id="rack"></div>
+    <div class="looks" id="looks"></div>
+  </section>
+
+  <!-- IMPORT -->
+  <section id="view-import" class="view">
+    <div class="view-head"><div><p class="kicker">Import</p><h2>Bring your own</h2></div><p class="head-note">Add clothes from your camera roll, an image link, or any shopping site. They go into your wardrobe and work everywhere in the app.</p></div>
+    <div class="split even">
+      <div class="panel">
+        <h3>From your phone</h3>
+        <label class="drop" id="dropZone">
+          <input type="file" accept="image/*" multiple id="importFile" hidden>
+          <b>Drop photos here, or choose files</b>
+          <small>Product shots, flat-lays or someone wearing it. Add the back view too for a full 360°.</small>
+        </label>
+        <h3>From a link</h3>
+        <div class="url-row">
+          <input id="importUrl" placeholder="Paste a product link or image URL">
+          <button class="btn primary" id="btnImportUrl">Fetch</button>
+        </div>
+        <div id="linkResult"></div>
+      </div>
+      <div class="panel">
+        <h3>Garment</h3>
+        <div id="lab" class="lab empty">Nothing imported yet. Each import is separated from its background, checked for front and back views, and turned into a 3D garment you can fit.</div>
+      </div>
+    </div>
+    <h3 class="rack-title">Wardrobe</h3>
+    <div class="grid" id="wardrobeGrid"></div>
+  </section>
+</main>
+
+<div class="render-modal hidden" id="renderModal" role="dialog" aria-modal="true" aria-label="Photoreal render">
+  <div class="rm-inner">
+    <div class="rm-stage" id="rmStage">
+      <img id="rmBefore" alt="Your photo">
+      <div class="rm-after" id="rmAfterWrap"><img id="rmAfter" alt="Photoreal render"></div>
+      <div class="rm-handle" id="rmHandle"></div>
+      <input type="range" min="0" max="100" value="100" id="rmSlider" aria-label="Before and after">
+      <div class="rm-spin hidden" id="rmSpin"><img id="rmSpinImg" alt="Photoreal view"><span class="rm-spin-tag" id="rmSpinTag"></span></div>
+    </div>
+    <div class="rm-side">
+      <p class="kicker">Photoreal render</p>
+      <h2 id="rmTitle">Rendering your look</h2>
+      <p class="rm-status" id="rmStatus"><span class="spinner"></span> Preparing</p>
+      <p class="hint" id="rmNote">Running on a free GPU. The first render can wait in a queue for a minute.</p>
+      <div class="rm-views hidden" id="rmViews"></div>
+      <div class="btn-row hidden" id="rmSpinCtl">
+        <label class="btn sm" id="rmAddWrap">Add photos<input type="file" accept="image/*" multiple hidden id="rmAddPhotos"></label>
+        <button class="btn sm hidden" id="rmCapture">Start capture</button>
+        <button class="btn primary sm" id="rmSpinGo" disabled>Render 360°</button>
+      </div>
+      <div class="btn-row">
+        <a class="btn primary hidden" id="rmDownload" download="dreamroom-render.jpg">Download</a>
+        <button class="btn hidden" id="rmSave">Save to looks</button>
+        <button class="btn ghost" id="rmClose">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
